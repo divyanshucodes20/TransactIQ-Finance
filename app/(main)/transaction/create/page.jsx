@@ -4,12 +4,14 @@ import { AddTransactionForm } from "../_components/transaction-form";
 import { getTransaction } from "@/actions/transaction";
 
 export default async function AddTransactionPage({ searchParams }) {
+  // Wait for searchParams to resolve
+  const { edit } = await searchParams;
+  
   const accounts = await getUserAccounts();
-  const editId = searchParams?.edit;
-
   let initialData = null;
-  if (editId) {
-    const transaction = await getTransaction(editId);
+  
+  if (edit) {
+    const transaction = await getTransaction(edit);
     initialData = transaction;
   }
 
@@ -21,7 +23,7 @@ export default async function AddTransactionPage({ searchParams }) {
       <AddTransactionForm
         accounts={accounts}
         categories={defaultCategories}
-        editMode={!!editId}
+        editMode={!!edit}
         initialData={initialData}
       />
     </div>

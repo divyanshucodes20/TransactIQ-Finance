@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, ArrowDownRight, CreditCard } from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, CreditCard, Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
-import { updateDefaultAccount } from "@/actions/account";
+import { deleteAccount, updateDefaultAccount } from "@/actions/account";
 import { toast } from "sonner";
 
 export function AccountCard({ account }) {
@@ -49,6 +49,34 @@ export function AccountCard({ account }) {
     }
   }, [error]);
 
+
+  const {
+    loading:deleteAccountLoading,
+    fn:deleteAccountFn,
+    data:DeleteAccount,
+    error:deleteError,
+}=useFetch(deleteAccount);
+
+const handleDeleteAccount=async(e)=>{
+    e.preventDefault();
+    if(isDefault){
+        toast.error("Make another account default before deleting this account");
+        return;
+    }
+    await deleteAccountFn(id);
+}
+useEffect(()=>{
+  if(DeleteAccount?.success){
+      toast.success("Account deleted successfully");
+  }
+},[DeleteAccount,deleteAccountLoading]);
+
+useEffect(()=>{
+  if(deleteError){
+      toast.error(error.message||"Failed to update default account");
+  }
+},[deleteError]);
+
   return (
     <Card className="hover:shadow-md transition-shadow group relative">
       <Link href={`/account/${id}`}>
@@ -63,9 +91,14 @@ export function AccountCard({ account }) {
           />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">
-            ${parseFloat(balance).toFixed(2)}
-          </div>
+        <div className="text-2xl font-bold flex justify-between items-center">
+  ₹{parseFloat(balance).toFixed(2)}
+  <Trash2
+    className={`hover:bg-rose-500 ${deleteAccountLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+    onClick={handleDeleteAccount}
+  />
+</div>
+
           <p className="text-xs text-muted-foreground">
             {type.charAt(0) + type.slice(1).toLowerCase()} Account
           </p>

@@ -3,9 +3,6 @@
 import { db } from "@/lib/prisma";
 import { subDays } from "date-fns";
 
-const ACCOUNT_ID = "account-id";
-const USER_ID = "user-id";
-
 // Categories with their typical amount ranges
 const CATEGORIES = {
   INCOME: [
@@ -43,6 +40,33 @@ function getRandomCategory(type) {
 
 export async function seedTransactions() {
   try {
+    // Find the first user in the database
+    const user = await db.user.findFirst();
+
+    if (!user) {
+      throw new Error("No user found. Please create a user first.");
+    }
+
+    // Find or create a default account for the user
+    let account = await db.account.findFirst({
+      where: { userId: user.id, isDefault: true },
+    });
+
+    if (!account) {
+      account = await db.account.create({
+        data: {
+          name: "Default Account",
+          type: "CURRENT",
+          balance: 0,
+          isDefault: true,
+          userId: user.id,
+        },
+      });
+    }
+
+    const ACCOUNT_ID = account.id;
+    const USER_ID = user.id;
+
     // Generate 90 days of transactions
     const transactions = [];
     let totalBalance = 0;
